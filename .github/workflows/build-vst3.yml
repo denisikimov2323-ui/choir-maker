@@ -1,4 +1,3 @@
-
 name: Build CHOIR MAKER VST3
 
 on:
@@ -14,7 +13,7 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Configure CMake
-        run: cmake -S . -B build -A x64
+        run: cmake -S CHOIR_MAKER -B build -A x64
 
       - name: Build VST3
         run: cmake --build build --config Release --target ChoirMaker_VST3
