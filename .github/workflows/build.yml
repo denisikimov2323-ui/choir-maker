@@ -1,1 +1,43 @@
+name: Build Choir Maker 2.0
 
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  windows:
+    runs-on: windows-2022
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Configure
+        run: cmake -S ChoirMaker -B build -G "Visual Studio 17 2022" -A x64 -DCHOIR_BUILD_SNAPSHOT=ON
+
+      - name: Build
+        run: cmake --build build --config Release --parallel
+
+      - name: DSP tests
+        run: ctest --test-dir build -C Release --output-on-failure
+
+      - name: Plugin test
+        shell: pwsh
+        run: |
+          $exe = Get-ChildItem build -Recurse -Filter choir_snapshot.exe | Select-Object -First 1
+          New-Item -ItemType Directory -Force shots | Out-Null
+          & $exe.FullName (Resolve-Path shots).Path
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Collect files
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force dist | Out-Null
+          Copy-Item -Recurse "build/ChoirMaker_artefacts/Release/VST3/Choir Maker.vst3" dist/
+          Copy-Item "build/ChoirMaker_artefacts/Release/Standalone/Choir Maker.exe" dist/
+          Copy-Item ChoirMaker/README.md dist/
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ChoirMaker-Windows-x64
+          path: dist/
+          if-no-files-found: error
