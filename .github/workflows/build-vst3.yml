@@ -1,0 +1,24 @@
+name: Build TALKBOX PIPE VST3
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  windows:
+    runs-on: windows-2022
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Configure
+        run: cmake -S CHOIR_MAKER -B build -A x64
+
+      - name: Build
+        run: cmake --build build --config Release --target ChoirMaker_VST3 --parallel
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: TALKBOX-PIPE-Windows-VST3
+          path: build/ChoirMaker_artefacts/Release/VST3/
+          if-no-files-found: error
